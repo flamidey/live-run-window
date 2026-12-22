@@ -10,7 +10,6 @@ You need DSPX, Claude Code (the Code tab of the Claude desktop app, or a termina
 
 - macOS and Linux. It was tested on one Windows 11 computer, with DSPX Beta 50, in short runs.
 - The Claude desktop app. The installation was tested with Claude Code in a terminal.
-- Installing from this GitHub page. The same steps were tested from a folder on one computer.
 
 ## Download (no GitHub knowledge needed)
 

@@ -77,7 +77,7 @@ The window opens in your usual browser when that is Chrome, Edge, Brave or Chrom
 | Following a real DSPX run live | Tested in one short run with DSPX Beta 50: a question, a stretch, a Pixel Math step |
 | macOS, Linux | Written for them, **not tested yet** |
 | Claude desktop app, Code tab, installed this way | **Not tested yet** |
-| Installing from GitHub | **Not tested yet**; the same steps were tested from a local folder |
+| Installing from GitHub, zip or command | Tested on Windows |
 | Cowork, VS Code | Not tested |
 
 ## If something is wrong

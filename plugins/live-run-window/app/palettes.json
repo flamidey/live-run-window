@@ -1,0 +1,118 @@
+{
+ "_about": "The palette screen ('live.py palette --lines sho|hoo'), for narrowband images only. 'for' says which line sets an option fits. Pictures: palettes/*.jpg, optional.",
+ "question": "Which palette for the colours?",
+ "picnote": "Example pictures: the Bubble Nebula (NGC 7635), same data and brightness for all, before any colour finishing. Yours will differ.",
+ "options": [
+  {
+   "label": "Line Colorizer",
+   "why": "Each line gets a colour of its own. DSPX's own tool, easy to adjust afterwards.",
+   "img": "line_colorizer.jpg",
+   "for": [
+    "sho",
+    "hoo"
+   ],
+   "apply": {
+    "process": "LineColorizer"
+   }
+  },
+  {
+   "label": "FORAXX SHO, balanced",
+   "why": "Copper to gold gas, blue core. Lift 0.30, gains at half.",
+   "img": "foraxx_gold.jpg",
+   "for": [
+    "sho"
+   ],
+   "apply": {
+    "process": "FORAXX",
+    "palette": "sho",
+    "lift": 0.3,
+    "gains": 0.5
+   }
+  },
+  {
+   "label": "FORAXX SHO, red",
+   "why": "Deep red to orange gas, the core can turn green. Lift 0.20, no gains.",
+   "img": "foraxx_red.jpg",
+   "for": [
+    "sho"
+   ],
+   "apply": {
+    "process": "FORAXX",
+    "palette": "sho",
+    "lift": 0.2,
+    "gains": 0
+   }
+  },
+  {
+   "label": "FORAXX HOO",
+   "why": "Red gas, whitish core. Uses Ha and OIII only. Lift 0.20, gains at a quarter.",
+   "img": "foraxx_hoo.jpg",
+   "for": [
+    "sho",
+    "hoo"
+   ],
+   "apply": {
+    "process": "FORAXX",
+    "palette": "hoo",
+    "lift": 0.2,
+    "gains": 0.25
+   }
+  }
+ ],
+ "controls": [
+  {
+   "id": "lift",
+   "label": "Brighten the lines first",
+   "help": "FORAXX only. Higher shows more SII and gold.",
+   "choices": [
+    [
+     "",
+     "as the choice"
+    ],
+    [
+     0,
+     "off"
+    ],
+    [
+     0.12,
+     "0.12"
+    ],
+    [
+     0.2,
+     "0.20"
+    ],
+    [
+     0.3,
+     "0.30"
+    ]
+   ]
+  },
+  {
+   "id": "gains",
+   "label": "Even out the lines",
+   "help": "FORAXX only. Higher gives a bluer core and paler gas.",
+   "choices": [
+    [
+     "",
+     "as the choice"
+    ],
+    [
+     0,
+     "off"
+    ],
+    [
+     0.25,
+     "a quarter"
+    ],
+    [
+     0.5,
+     "half"
+    ],
+    [
+     1,
+     "full"
+    ]
+   ]
+  }
+ ]
+}

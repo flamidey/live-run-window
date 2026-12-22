@@ -1,0 +1,16 @@
+{
+  "name": "dspx-sho-workflow",
+  "displayName": "SHO workflow by Fabrice",
+  "version": "1.1.1",
+  "description": "One astrophotographer's recipe for processing mono Ha, SII and OIII masters of emission nebulae in DSPX with Claude. A starting point, not a universal rule.",
+  "author": {
+    "name": "Fabrice"
+  },
+  "license": "MIT",
+  "keywords": [
+    "astrophotography",
+    "dspx",
+    "narrowband",
+    "sho"
+  ]
+}

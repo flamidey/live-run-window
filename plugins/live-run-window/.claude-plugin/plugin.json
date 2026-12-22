@@ -1,0 +1,15 @@
+{
+  "name": "live-run-window",
+  "displayName": "Live run window for DSPX",
+  "version": "1.2.1",
+  "description": "A window next to DSPX that shows what Claude does to your astrophoto, step by step, and lets you choose, answer and go back.",
+  "author": {
+    "name": "Live run window contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "astrophotography",
+    "dspx",
+    "image-processing"
+  ]
+}

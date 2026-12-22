@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live run window for DSPX</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151b1e">
+<link rel="icon" type="image/png" sizes="256x256" href="/icon-256.png?v=2">
+<link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="16x16" href="/icon-16.png?v=2">
+<style>
+:root{--bg:#0e1214;--top:#151b1e;--line:#2a3437;--hair:#222c2f;--ink:#e9eeee;--soft:#b4c0c1;--dim:#93a3a5;--teal:#58a9a4;--hot:#ff7a60;--hotsoft:#ffb09f;color-scheme:dark;font-size:15px}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:1rem/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+button,select,textarea,input{font:inherit;color:inherit}button,select,summary{cursor:pointer}
+:focus-visible{outline:2px solid var(--hotsoft);outline-offset:2px}
+.in{width:100%;max-width:860px;margin:0 auto;padding:0 18px}
+header{background:var(--top);border-bottom:1px solid var(--line);padding-top:12px}
+.hr{display:flex;gap:12px;align-items:baseline}.hr b{font-size:1.27rem;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#who{font-weight:600;color:var(--teal)}#who.you{color:var(--hot)}#who.idle,#who.think{color:var(--soft)}#who.stop,#who.lost{color:#f0c27a}
+#who.live:before,#who.think:before{content:"";display:inline-block;width:.75em;height:.75em;margin-right:7px;vertical-align:-1px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+#who.think:before{animation-duration:2.6s}#who.beat:before{border-color:#fff;border-right-color:transparent}
+#beat{color:var(--soft);font-size:.93rem}#beat.warn{color:#f0c27a}
+@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#who:before{animation:none!important}}
+#clock{color:var(--soft);font-size:.93rem}
+.tabs{display:flex;gap:4px;margin-top:6px}.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;min-height:42px;color:var(--soft);font-weight:600}
+.tabs button[aria-selected=true]{color:#fff;border-color:var(--hot)}
+.tabs #back{margin-left:auto;align-self:center;border:1px solid #56666a;border-radius:8px;padding:4px 12px;min-height:34px;color:var(--ink)}.tabs #back:hover:enabled{border-color:#f0c27a}.tabs #back:disabled{opacity:.4;cursor:default}
+#body{flex:1;overflow:auto;padding:8px 0 20px;overflow-anchor:none}
+.dir{color:var(--soft);font-size:.93rem;margin:6px 0}
+.st{position:relative;padding-left:30px}
+.st:before{content:"";position:absolute;left:8px;top:0;bottom:0;width:2px;background:#33585a}
+.st.next:before{background:none;border-left:2px dashed #3a4648}
+.st>i{position:absolute;left:1px;top:15px;width:16px;height:16px;border-radius:50%;background:var(--teal);border:3px solid var(--bg)}
+.st.now>i{background:var(--hot)}.st.next>i,.st.skipped>i{background:var(--bg);border:2px solid #6a7b7f}
+.sh{display:flex;gap:10px;align-items:baseline}
+.sh button{display:flex;flex:1;gap:10px;align-items:baseline;background:none;border:0;padding:10px 0;min-height:44px;text-align:left}
+.sh b{font-size:1.07rem;flex:none}.sh span{color:var(--soft);flex:1;overflow-wrap:anywhere}.st:not(.open) .sh button span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.st.next b{color:var(--soft)}.st.next .sh>div{flex:1;display:flex;gap:10px;padding:9px 0;align-items:baseline}
+.mode{font-size:.87rem;color:var(--dim);flex:none}select.mode{background:none;border:0;border-bottom:1px dotted var(--dim);padding:2px 0;text-align:right}select.mode:hover{color:#fff}select.mode option{background:var(--top)}
+.ver{font-weight:600;margin:14px 0 4px}
+details.row{border-top:1px solid var(--hair)}details.row>summary,.plain{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:2px 8px;padding:7px 0;list-style:none}
+details.row>summary::-webkit-details-marker{display:none}details.row>summary:hover b{color:#fff}
+.row n{color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}.row b{font-weight:600}.row small{display:block;color:var(--soft);font-size:.93rem;overflow-wrap:anywhere}
+.row .t{color:var(--dim);font-size:.87rem}
+.row.un b{text-decoration:line-through;font-weight:500;color:var(--dim)}.row u{text-decoration:none;color:var(--hotsoft);font-size:.93rem}
+.row.tr b{font-weight:500;color:var(--soft)}.row .warn{color:#f0c27a}.row .fail{color:var(--hotsoft)}
+.more{margin:0 0 10px 34px;font-size:.93rem;color:var(--soft)}.more>div{padding:5px 0;border-top:1px solid var(--hair)}.more .x{text-decoration:line-through}.more p{margin:2px 0}
+.kv{color:var(--dim);overflow-wrap:anywhere}
+.st .you{margin:8px 0;padding:8px 12px;background:#1d3335;border-radius:8px;overflow-wrap:anywhere}.note{margin:0;padding:7px 0 7px 34px;border-top:1px solid var(--hair);color:var(--soft)}
+#jump{position:absolute;right:24px;margin-top:-54px;background:var(--teal);color:#06201e;border:0;border-radius:8px;padding:8px 14px;font-weight:600;z-index:3}
+#ask{background:#241a18;border-top:2px solid var(--hot);padding:12px 0 14px;max-height:64vh;overflow:auto;flex:none}
+#ask.dspx{background:#14252a;border-color:var(--teal)}
+#backbar{background:#1c2226;border-top:2px solid #f0c27a;padding:10px 0 12px;flex:none;max-height:42vh;overflow:auto}#backbar:not([hidden])~#ask{max-height:40vh}
+#backbar h2{margin:0 0 6px;font-size:1.07rem}#backbar ul{margin:0 0 6px;padding-left:20px}#backbar .w{color:#f0c27a;font-size:.93rem;margin:2px 0}#backbar .sub{color:var(--soft)}
+#backbar .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#backbar button{background:var(--top);border:1px solid #56666a;border-radius:8px;padding:8px 14px;min-height:40px}#backbar button.go{background:#f0c27a;color:#231a05;border-color:#f0c27a;font-weight:700}
+#ask h2{margin:0 0 8px;font-size:1.13rem;line-height:1.35}
+#ask .lead{margin:0 0 6px}
+.pics{display:flex;gap:10px;margin-bottom:8px}.pics button{flex:0 1 100%;background:none;border:0;padding:0;text-align:left;color:var(--soft);font-size:.9rem}.pics img{display:block;width:100%;max-height:30vh;object-fit:contain;object-position:left;border-radius:6px}
+.op{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}.op input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--hot);flex:none}.op small{display:block;color:#cbbdb9;font-size:.93rem}.op em{font-style:normal;color:var(--hotsoft);font-size:.9rem;margin-left:6px}
+.sub{margin:4px 0 0;color:#cbbdb9;font-size:.93rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .op{display:block}.grid img{display:block;width:100%;border-radius:6px;margin-bottom:6px}.grid .op input{float:left;margin-right:8px}
+.tune{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0;font-size:.93rem}.tune select{display:block;width:100%;margin-top:3px;padding:6px 8px;background:#12100f;border:1px solid #5a4a46;border-radius:8px}.tune small{color:#cbbdb9;font-size:.9rem}
+textarea{width:100%;background:#12100f;border:1px solid #5a4a46;border-radius:8px;padding:8px 10px;margin-top:6px;resize:vertical;min-height:42px}
+.send{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:0;padding:8px 0;position:sticky;bottom:-14px;background:#241a18}.send button{background:var(--hot);color:#220b05;border:0;border-radius:8px;font-weight:700;padding:9px 18px;min-height:42px}.send button:disabled{opacity:.45;cursor:default}.send span{font-size:.93rem;color:#cbbdb9;flex:1 1 200px}
+.im h3{margin:18px 0 2px;font-size:1.07rem}.im p{color:var(--soft);font-size:.93rem;margin:0 0 4px}.im ul{margin:0;padding:0;list-style:none}.im li{display:flex;flex-wrap:wrap;gap:0 10px;padding:6px 0;border-top:1px solid var(--hair)}.im li b{font-weight:600;overflow-wrap:anywhere}.im li span{color:var(--soft);font-size:.93rem}
+.set h3{margin:18px 0 6px;font-size:1.07rem}.set label{display:flex;gap:10px;align-items:center;min-height:36px}.set input{width:18px;height:18px;accent-color:var(--hot)}.set button{background:var(--top);border:1px solid #56666a;border-radius:8px;padding:8px 14px;margin:4px 6px 0 0}.set button[aria-pressed=true]{background:var(--teal);color:#06201e;border-color:var(--teal);font-weight:600}
+.set dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;color:var(--soft)}.set dt{color:var(--ink);font-weight:600}.set dd{margin:0}
+#big{position:fixed;inset:0;background:#000;z-index:9;display:flex;flex-direction:column}
+#stage{flex:1;min-height:0;overflow:hidden;display:grid;place-items:center;cursor:grab;touch-action:none}#stage.drag{cursor:grabbing}
+#bigimg{max-width:100%;max-height:100%;transform-origin:center;user-select:none}
+#bigbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 12px;background:var(--top);border-top:1px solid var(--line)}#chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 280px}
+#chips button,#bigx{background:var(--bg);border:1px solid #56666a;border-radius:8px;padding:7px 12px;min-height:38px;text-align:left}#chips button[aria-pressed=true]{background:var(--hot);color:#220b05;border-color:var(--hot);font-weight:700}#bighint{color:var(--soft);font-size:.87rem;flex:1 1 220px}
+body.alert:after{content:"";position:fixed;inset:0;pointer-events:none;border:3px solid var(--hot);animation:f 1.4s ease-in-out infinite;z-index:8}body.alert.d:after{border-color:var(--teal)}
+@keyframes f{50%{opacity:.3}}@media(prefers-reduced-motion:reduce){body.alert:after{animation:none}}
+@media(max-width:420px){.sh button{flex-wrap:wrap}.sh button span{flex-basis:100%}.in{padding:0 12px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<div class="hr"><b id="target">Live run window for DSPX</b><span id="who" class="idle" role="status">No run yet</span></div>
+<div id="clock"></div><div id="beat" hidden></div>
+<div class="tabs" role="tablist"><button role="tab" id="t-steps" data-tab="steps">Steps</button><button role="tab" id="t-img" data-tab="img">Images in DSPX</button><button id="back" hidden disabled>Back one step</button><button role="tab" id="gear" data-tab="set">Settings</button></div>
+</div></header>
+<div id="body" tabindex="-1"><div class="in" id="view"></div></div>
+<div style="position:relative"><button id="jump" hidden>New steps below</button></div>
+<section id="backbar" hidden aria-label="Go back"><div class="in" id="backin"></div></section>
+<section id="ask" hidden aria-label="Waiting for you"><div class="in" id="askin"></div></section>
+<div id="big" hidden role="dialog" aria-modal="true" aria-label="Compare the pictures"><div id="stage"><img id="bigimg" alt="" draggable="false"></div><div id="bigbar"><div id="chips"></div><span id="bighint"></span><button id="bigx">Close</button></div></div>
+<script>
+const $=i=>document.getElementById(i), LS=(k,d)=>localStorage.getItem(k)??d;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MODE={auto:"Decides alone",ask:"Asks first",review:"Shows you after"};
+const STATE={lost:"outcome unknown",waiting:"waiting",pending:"waiting",running:"running",declined:"you declined it",skipped:"skipped",canceled:"cancelled",failed:"failed",error:"failed",refused:"refused"};
+let stick=true,S=null,V=null,tab="steps",sig="",askKey="",attn=null,lastRing=0,offline=false,sending=false;
+let PICS=[],picI=0,Z={z:1,x:0,y:0},backN=0,backKey="",keep=[];   // pictures of the open question; how far back is being chosen
+const toggled=new Map(),openSteps=new Set();   // what the user folded or unfolded in this run
+const lab=c=>(V.labels[c]||{}).label||(c==="run"?"Run":c);
+const val=v=>typeof v==="object"&&v?JSON.stringify(v):String(v);
+const kv=o=>Object.entries(o||{}).map(([k,v])=>`${esc(k)} ${esc(val(v))}`).join(", ");
+
+function stepRow(s){
+  const rows=s.rows.map(r=>`<div><span class="${r.undone?"x":""}">${esc(r.title)}</span>${r.undone?" (undone)":""}${r.state?` (${esc(STATE[r.state]||r.state)})`:""}${r.note&&r.note!==s.detail?`<p>${esc(r.note)}</p>`:""}${r.message?`<p>${esc(r.message)}</p>`:""}${r.issues.map(i=>`<p>${esc(i)}</p>`).join("")}${r.settings&&Object.keys(r.settings).length?`<p class="kv">${kv(r.settings)}</p>`:""}</div>`).join("");
+  const un=s.undone==="all", t=s.t?new Date(s.t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"", k=s.k||String(s.n);
+  if(s.trial)return `<details class="row tr" data-k="${k}" ${openSteps.has(k)?"open":""}><summary><n></n><div><b>${esc(s.title)}</b> <u>pictures only</u>${s.detail?`<small>${esc(s.detail)}</small>`:""}</div><span class="t">${t}</span></summary>
+  <div class="more">${rows}<div>Tried for the pictures and taken off again. Nothing of this is in the image.</div></div></details>`;
+  return `<details class="row ${un?"un":""}" data-k="${k}" ${openSteps.has(k)?"open":""}><summary><n>${s.n}</n><div><b>${esc(s.title)}</b>${un?" <u>undone</u>":s.undone?" <u>partly undone</u>":s.bad?` <u>${esc(STATE[s.bad]||s.bad)}</u>`:""}
+  ${s.detail?`<small>${esc(s.detail)}</small>`:""}${s.why_undone?`<small>Why undone: ${esc(s.why_undone)}</small>`:""}${s.issues.map(i=>`<small class="${i.level}">${esc(i.text)}</small>`).join("")}</div><span class="t">${t}</span></summary>
+  <div class="more">${rows}${s.reads?`<div>${s.reads} measurement${s.reads>1?"s":""}</div>`:""}</div></details>`;
+}
+function item(i,key){
+  if(i.type==="step")return stepRow(i);
+  if(i.type==="version")return `<div class="ver">Version ${i.n}${i.current?", current":""}</div>`;
+  if(i.type==="note")return `<p class="note">${esc(i.text)}</p>`;
+  if(i.type==="you")return `<div class="you">You: ${esc(i.text)}${i.apply?`<br><span class="kv">${kv(i.apply)}</span>`:""}</div>`;
+  const opts=i.options.map(o=>typeof o==="string"?{label:o}:o);
+  return `<details class="row" data-k="${key}" ${openSteps.has(key)?"open":""}><summary><n></n><div><b>Chose ${esc(i.chose)}</b><small>${esc(i.why)}</small></div><span></span></summary><div class="more">
+  ${opts.map(o=>`<div>Not chosen: ${esc(o.label||o.name)}${o.why?`<p>${esc(o.why)}</p>`:""}</div>`).join("")}${Object.keys(i.numbers).length?`<div class="kv">${kv(i.numbers)}</div>`:""}${i.confidence?`<div>Confidence: ${esc(i.confidence)}</div>`:""}</div></details>`;
+}
+function modeOf(c){
+  const m=V.modes[c]; if(!m)return "";
+  if(!S.active)return "";
+  return `<select class="mode" data-mode="${esc(c)}" aria-label="How much Claude decides alone in ${esc(lab(c))}">${Object.entries(MODE).map(([k,t])=>`<option value="${k}" ${k===m?"selected":""}>${t}</option>`).join("")}</select>`;
+}
+function stepsHTML(){
+  const nowText=V.question?"waits for your answer":V.dspx&&!stale()?"waits for your click in DSPX":V.unread&&!S.listening?"your answer is saved, Claude has not read it yet":"in progress";
+  return `<p class="dir">Runs from top to bottom. The newest step is at the bottom.</p>${V.intro?`<p class="dir">${esc(V.intro)}</p>`:""}`+
+  V.sections.map((s,x)=>{const key=x+s.comp,now=s.state==="now",isOpen=toggled.has(key)?toggled.get(key):now||(!S.active&&x===V.sections.length-1);
+    return `<div class="st ${now?"now":s.state} ${isOpen?"open":""}"><i></i><div class="sh"><button data-s="${esc(key)}" aria-expanded="${isOpen}"><b>${esc(lab(s.comp))}${s.again?", again":""}</b><span>${esc(now?nowText:s.state==="skipped"?"skipped"+(s.summary?": "+s.summary:""):s.summary)}</span></button>${modeOf(s.comp)}</div>${isOpen?s.items.map((i,n)=>item(i,key+"-"+n)).join(""):""}</div>`;}).join("")+
+  V.next.map((c,i)=>`<div class="st next"><i></i><div class="sh"><div><b>${esc(lab(c))}</b><span>${i?"":"next"}</span></div>${modeOf(c)}</div></div>`).join("")+
+  (S.active?"":`<div class="ver">Run finished</div><p>${esc(V.end_text)}</p>`);
+}
+function imagesHTML(){
+  const G=[["result","Look at this","The result."],["working","Keep if you want to go on","Working images."],["choice","Your call","Older versions and trials. Closing an image that is not saved loses it."],["close","Can be closed","Leftovers. An earlier masked step may not run again in History without its mask."]];
+  if(!V.images.count)return '<p class="dir">No image recorded in this run yet.</p>';
+  return `<div class="im"><p class="dir">Claude cannot close windows in DSPX. This list tells you which ones matter.${V.images.at?` Checked against DSPX at ${new Date(V.images.at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}.`:" Pieced together from the steps, not checked against DSPX."}</p>`+
+  G.map(([k,h,p])=>{const l=V.images.groups[k];return l.length?`<h3>${h} (${l.length})</h3><p>${p}</p><ul>${l.map(i=>`<li><b>${esc(i.name)}</b><span>${esc([i.text,i.saved?"saved":i.unsaved?"not saved":""].filter(Boolean).join(", "))}</span></li>`).join("")}</ul>`:"";}).join("")+"</div>";
+}
+function settingsHTML(){
+  const z=LS("size","15"),c=(id,t)=>`<label><input type="checkbox" data-set="${id}" ${LS(id,id==="notify"?"off":"on")==="on"?"checked":""}> ${t}</label>`;
+  return `<div class="set"><h3>Text size</h3>${[["15","Normal"],["17","Large"],["20","Very large"]].map(([v,t])=>`<button data-size="${v}" aria-pressed="${v===z}">${t}</button>`).join("")}
+  <h3>How much Claude decides alone</h3><p class="dir">Change it on each stage's line, at any time during a run. Claude reads it when it reaches that stage.</p>
+  <dl><dt>Decides alone</dt><dd>chooses, applies and explains</dd><dt>Asks first</dt><dd>shows the options and waits</dd><dt>Shows you after</dt><dd>does it, then waits for you to keep or change it</dd></dl>
+  <h3>Alerts when Claude is waiting for you</h3>${c("chime","Sound")}${c("repeat","Repeat the sound every 45 seconds")}${c("notify","Desktop notification, even when this window is hidden")}<button id="test">Test the alert</button></div>`;
+}
+function draw(jump){
+  const b=$("body"),near=stick,y=b.scrollTop,h=b.scrollHeight;
+  document.querySelectorAll("[data-tab]").forEach(t=>t.setAttribute("aria-selected",t.dataset.tab===tab));
+  if(!V&&tab!=="set"){$("view").innerHTML='<p class="dir">No run yet. The steps will appear here when Claude starts.</p>';return;}
+  if(V)$("t-img").textContent=`Images in DSPX (${V.images.count})`;
+  $("view").innerHTML=tab==="steps"?stepsHTML():tab==="img"?imagesHTML():settingsHTML();
+  if(tab==="steps"&&(jump||near)){stick=true;b.scrollTop=b.scrollHeight;$("jump").hidden=true;}
+  else{b.scrollTop=y;if(tab==="steps"&&jump===undefined&&b.scrollHeight>h+4)$("jump").hidden=false;}
+}
+function qtext(t){ // the question itself in bold, what leads to it in plain text above
+  const m=/^([\s\S]*[.!?:])\s+([^.!?]+\?)\s*$/.exec(t);
+  return m?`<p class="lead">${esc(m[1])}</p><h2>${esc(m[2])}</h2>`:`<h2>${esc(t)}</h2>`;
+}
+function askHTML(q){
+  const o=q.options||[],grid=o.some(x=>x.img),ticks=o.some(x=>x.tick),own=o.some(x=>x.pic);
+  PICS=own?o.map((x,i)=>x.pic?{file:x.pic,label:x.label,opt:i,tick:!!x.tick}:null).filter(Boolean):(q.pics||[]).map(p=>({file:p.file,label:p.name}));
+  picI=Math.max(0,PICS.findIndex(p=>p.opt===q.recommend));keep=PICS.map(p=>{const i=new Image();i.src="/pic/"+p.file;return i;});
+  const shown=!PICS.length?"":own?`<div class="pics"><button data-big="${picI}" id="opb"><img id="opic" src="/pic/${esc(PICS[picI].file)}" alt=""><span id="ocap">${esc(cap(picI))}</span></button></div>`
+    :`<div class="pics">${PICS.map((p,i)=>`<button data-big="${i}"><img src="/pic/${esc(p.file)}" alt="${esc(p.label)}">${esc(p.label)}. Click to enlarge${PICS.length>1?" and compare":""}.</button>`).join("")}</div>`;
+  const one=(x,i)=>`<label class="op">${x.img?`<img src="/palettes/${encodeURIComponent(x.img)}" alt="Example of ${esc(x.label)}">`:""}<input type="${x.tick?"checkbox":"radio"}" name="op${x.tick?i:""}" value="${i}"><span>${esc(x.label)}${i===q.recommend?"<em>recommended</em>":""}${x.why?`<small>${esc(x.why)}</small>`:""}</span></label>`;
+  const single=o.map((x,i)=>x.tick?"":one(x,i)).join(""),many=o.map((x,i)=>x.tick?one(x,i):"").join("");
+  return `${qtext(q.question)}${shown}
+  <div class="${grid?"grid":""}">${single}</div>${ticks?`<p class="sub">${single?"Or change it. ":""}Tick all that apply:</p>${many}`:""}
+  ${(q.controls||[]).length?`<div class="tune">${q.controls.map(c=>`<label>${esc(c.label)}<select data-tune="${esc(c.id)}">${c.choices.map((x,i)=>`<option value="${i}">${esc(x[1])}</option>`).join("")}</select><small>${esc(c.help||"")}</small></label>`).join("")}</div>`:""}${grid&&q.picnote?`<p class="sub">${esc(q.picnote)}</p>`:""}
+  
+  <textarea id="rem" rows="1" aria-label="Remark" placeholder="Add a remark, or write your own answer"></textarea>
+  <div class="send"><button id="send" disabled>Send answer</button><span id="lis"></span></div>`;
+}
+const cap=i=>`Showing: ${PICS[i].label}. ${PICS.length>1?"Select another answer to see its picture. ":""}Click to enlarge${PICS.length>1?" and compare":""}.`;
+function showPic(i){ // the picture of one answer, in the question and in the large view, at the same zoom
+  if(!PICS[i])return;picI=i;
+  if($("opic")){$("opic").src="/pic/"+PICS[i].file;$("ocap").textContent=cap(i);$("opb").dataset.big=i;}
+  if(!$("big").hidden){$("bigimg").src="/pic/"+PICS[i].file;document.querySelectorAll("#chips button").forEach((b,n)=>b.setAttribute("aria-pressed",n===i));}
+}
+function chip(i){ // in the large view: show a picture, and select its answer when it is a single choice
+  if(!PICS[i])return;const p=PICS[i],r=p.opt!=null&&!p.tick&&document.querySelector(`#askin .op input[value="${p.opt}"]`);
+  if(r&&!r.checked){r.checked=true;pick(r);document.querySelectorAll("#askin .op input[type=radio]").forEach(x=>x.dataset.was=x.checked?"1":"");}
+  showPic(i);
+}
+function applyZ(){$("bigimg").style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.z})`;}
+function openBig(i){
+  if(!PICS[i])return;const sel=PICS.some(p=>p.opt!=null&&!p.tick);
+  $("chips").innerHTML=PICS.map((p,n)=>`<button data-chip="${n}" aria-pressed="${n===i}">${PICS.length>1?n+1+". ":""}${esc(p.label)}</button>`).join("");
+  $("bighint").textContent=(PICS.length>1?"Keys 1 to "+PICS.length+" or the arrows switch the picture"+(sel?" and select that answer":"")+". ":"")+"Wheel: zoom. Drag: move. Double-click: fit."+(PICS.length>1?" The zoom stays when you switch.":"");
+  Z={z:1,x:0,y:0};applyZ();$("big").hidden=false;showPic(i);$("bigx").focus();
+}
+function drawBack(){ // the "go back" bar: choosing how far, then sent to Claude, then Claude undoing
+  const on=!!(S&&S.active),B=on&&V.back,U=on?V.undo||[]:[],can=on&&U.length&&!B;
+  $("back").hidden=!on;$("back").disabled=!can;$("back").title=can?"Undo step "+U[0].n+": "+U[0].title:on&&!B?"No step to undo yet":"";
+  if(!can)backN=0;if(backN>U.length)backN=U.length;
+  const late=B&&B.state==="sent"&&Date.now()/1000-B.t>45,key=B?B.state+B.id+late:backN?"c"+backN+"/"+U.length+"/"+U[0].n:"";
+  if(key===backKey)return;backKey=key;$("backbar").hidden=!key;if(!key)return;
+  const li=l=>`<ul>${l.map(s=>`<li>Step ${s.n}: ${esc(s.title)}</li>`).join("")}</ul>`,w=l=>l.map(x=>`<p class="w">${esc(x)}</p>`).join("");
+  if(B)$("backin").innerHTML=B.state==="sent"
+    ?`<h2>Sent to Claude: go back</h2>${li(B.steps)}${w(B.warn)}<p class="sub">${late?"Claude has not picked it up yet. If nothing moves, tell Claude in the chat.":"Claude takes it as soon as the step in progress ends. It undoes this in DSPX and asks what you want instead."}</p><div class="bt"><button id="backno">Cancel, keep ${B.steps.length>1?"these steps":"this step"}</button></div>`
+    :`<h2>Claude is going back</h2>${li(B.steps)}${w(B.warn)}<p class="sub">It undoes this in DSPX, then asks what you want instead.</p>`;
+  else{const sel=U.slice(0,backN),warn=[...new Set(sel.flatMap(s=>s.warn))];
+    $("backin").innerHTML=`<h2>Go back and undo ${backN>1?"these "+backN+" steps":"this step"}?</h2>${li(sel)}${warn.length?`<p class="sub">The undo does not reach everything:</p>`+w(warn):""}
+    <div class="bt"><button class="go" id="backgo">Undo ${backN>1?"them":"it"}</button>${backN<U.length?`<button id="backmore">One step further back</button>`:""}${backN>1?`<button id="backless">One step less</button>`:""}<button id="backx">Cancel</button></div><p class="sub" id="backmsg">Claude then asks what you want instead.</p>`;}
+}
+async function sendBack(cancel){
+  const r=await post(cancel?"/api/back_cancel":"/api/back",cancel?{}:{count:backN}).catch(()=>0);
+  if(r&&r.ok){backN=0;sig="";return tick();}
+  if($("backmsg"))$("backmsg").textContent=r&&r.status===409?"Claude is already on it.":"Not sent. Try again.";else{sig="";tick();}
+}
+// The window learns of a click in DSPX only from Claude's next check. No check for a while: say so instead of asking.
+const lastCheck=()=>Math.max(V.dspx.t,S.checked||0);
+function stale(){
+  if(!V||!V.dspx||V.question||!S.active)return false;
+  const p=S.pulse;if(p&&p.busy!=null&&p.busy<120&&/wait_job|get_job/.test(p.tool))return false;
+  return Date.now()/1000-lastCheck()>90;
+}
+const rung=new Set();
+function drawAsk(){
+  const q=V&&V.question,d=V&&V.dspx,old=stale(),key=q?"q"+q.id:d?(old?"o":"d")+d.id:"",a=$("ask");
+  if(key!==askKey){askKey=key;sending=false;a.hidden=!key;a.className=q?"":"dspx";
+    $("askin").innerHTML=q?askHTML(q):old?`<h2>Already done in DSPX?</h2><div>${esc(d.title)}</div><p class="sub" style="color:var(--soft)">This step was waiting for your click when Claude last checked, <span id="ago"></span> ago. If DSPX has nothing to approve, it is done. Claude has not looked since: ask it in the chat to check.</p>`:d?`<h2>Waiting for your click in DSPX</h2><div>${esc(d.title)}</div>${d.note?`<p class="sub" style="color:var(--soft)">${esc(d.note)}</p>`:""}<p class="sub" style="color:var(--soft)">Approve or skip it in DSPX's Assistant panel.</p>`:"";
+    document.body.classList.toggle("alert",!!key&&!old);document.body.classList.toggle("d",!q);
+    if(key&&!old&&attn!==null&&!rung.has(key))ring(q?"Claude asks: "+q.question:"DSPX waits for your click: "+d.title);
+    if(!old)rung.add(key);attn=key;}
+  if(old&&$("ago"))$("ago").textContent=secs(Date.now()/1000-lastCheck());
+  if(q&&$("lis")&&!sending)$("lis").textContent=S.listening?"Claude is listening and reads your answer at once.":"Claude is not listening right now. Your answer is saved for when it checks.";
+}
+const secs=s=>s<90?Math.round(s)+" s":Math.round(s/60)+" min";
+function work(){ // what the hooks saw of Claude: a moving sign only while something really happens
+  const p=S.pulse;if(!p)return ["","Claude is working",""];
+  if(!p.turn)return ["idle","Claude is idle","Its turn ended "+secs(p.age)+" ago. It goes on when you write to it in the chat."];
+  if(p.busy!=null){const w=!/dspx/i.test(p.tool)?"a command is running":/wait_job|get_job/.test(p.tool)?"waiting for DSPX":/get_preview/.test(p.tool)?"DSPX is making a picture":/run_process|undo|edit_history|open_image|save_image/.test(p.tool)?"DSPX is computing":"talking to DSPX";
+    return ["live","Claude is working",w+", "+secs(p.busy)];}
+  if(p.age<25)return ["live","Claude is working","last action "+secs(p.age)+" ago"];
+  if(p.age<180)return ["think","Claude is thinking","no action for "+secs(p.age)];
+  return ["lost","No sign of Claude","Nothing for "+secs(p.age)+". If it stays so, ask in the chat."];
+}
+let beatT=0;
+function head(){
+  if(!V)return;
+  const t=V.target||S.run,old=stale(),you=V.question||V.dspx&&!old;
+  $("target").textContent=t;
+  const w=offline?["idle","Window disconnected"]:!S.active?["idle","Finished"]:V.question?["you","Waiting for your answer"]:old?["idle","Click in DSPX not checked"]:V.dspx?["you","Waiting for your click in DSPX"]:V.unread&&!S.listening?["idle","Answer saved, not read yet"]:work();
+  const p=S.pulse,hit=w.length>2&&p&&p.t!==beatT;if(p)beatT=p.t;
+  $("who").className=w[0]+(hit&&w[0]==="live"?" beat":"");if($("who").textContent!==w[1])$("who").textContent=w[1];
+  $("beat").hidden=!w[2];$("beat").textContent=w[2]||"";$("beat").className=w[0]==="stop"||w[0]==="lost"?"warn":"";
+  document.title=(you?"● ":"")+"Live run window for DSPX, "+t;
+  const n=Date.now()/1000,end=S.active?n:V.last,wait=V.waited+(S.active&&V.question?Math.max(0,n-V.asked):S.active&&V.dspx?Math.max(0,(old?lastCheck():n)-V.dspx.t):0);
+  const f=s=>{const m=Math.max(0,Math.round(s/60));return m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`;};
+  $("clock").textContent=`${f(end-V.start-wait)} of work, ${f(wait)} waiting for you`;
+}
+async function tick(){
+  let s;try{s=await(await fetch("/api/state",{cache:"no-store"})).json();}catch(e){offline=true;return head();}
+  offline=false;
+  if(window.UI&&s.ui!==window.UI)return location.reload();window.UI=s.ui;
+  if(!s.run)return sig===""?(sig="-",draw()):0;
+  const k=s.sig+s.listening,first=!V||S.run!==s.run;S=s;V=s.v;
+  if(first){toggled.clear();openSteps.clear();}
+  if(k!==sig){sig=k;const f=document.activeElement;if(!(f&&f.matches("select.mode")))draw(first||undefined);else sig="";}
+  head();drawAsk();drawBack();
+}
+const post=(u,b)=>fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+const picks=()=>[...document.querySelectorAll("#askin .op input:checked")].map(x=>+x.value);
+const ready=()=>{if($("send"))$("send").disabled=sending||!(picks().length||$("rem").value.trim());};
+async function send(){
+  const q=V.question;if(!q||sending||$("send").disabled)return;
+  const tuned={};document.querySelectorAll("[data-tune]").forEach(x=>{const v=q.controls.find(c=>c.id===x.dataset.tune).choices[+x.value][0];if(v!=="")tuned[x.dataset.tune]=v;});
+  sending=true;ready();$("lis").textContent="Sending";
+  try{const r=await post("/api/answer",{qid:q.id,choices:picks(),text:$("rem").value.trim(),tuned});if(!r.ok&&r.status!==409)throw 0;sig="";tick();}
+  catch(e){sending=false;ready();$("lis").textContent="Not sent. Your answer is still here: try again.";sending=true;setTimeout(()=>{sending=false;ready();},4000);}
+}
+function pick(inp){ // one single choice, or several changes: never both
+  if(inp.checked)document.querySelectorAll("#askin .op input").forEach(x=>{if(x!==inp&&(x.type==="radio"||inp.type==="radio"))x.checked=false;});ready();
+  const i=PICS.findIndex(p=>p.opt===+inp.value);if(inp.checked&&i>=0)showPic(i);
+}
+document.addEventListener("click",e=>{
+  const t=e.target,b=t.closest("button");
+  if(t.matches&&t.matches("#askin .op input[type=radio]")){if(t.dataset.was==="1"){t.checked=false;ready();}document.querySelectorAll("#askin .op input[type=radio]").forEach(x=>x.dataset.was=x.checked?"1":"");}
+  if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;$("jump").hidden=true;draw(tab==="steps");if(tab!=="steps")$("body").scrollTop=0;}
+  else if(b.dataset.s){const k=b.dataset.s;toggled.set(k,b.getAttribute("aria-expanded")!=="true");const y=$("body").scrollTop;stick=false;draw(false);$("body").scrollTop=y;const n=document.querySelector(`[data-s="${k}"]`);if(n)n.focus({preventScroll:true});}
+  else if(b.id==="send")send();
+  else if(b.id==="jump")draw(true);
+  else if(b.id==="bigx")$("big").hidden=true;
+  else if(b.dataset.big!==undefined)openBig(+b.dataset.big);
+  else if(b.dataset.chip!==undefined)chip(+b.dataset.chip);
+  else if(b.id==="back"){backN=backN?0:1;drawBack();if($("backgo"))$("backgo").focus();}
+  else if(b.id==="backmore"||b.id==="backless"){backN+=b.id==="backmore"?1:-1;drawBack();if($("backgo"))$("backgo").focus();}
+  else if(b.id==="backx"){backN=0;drawBack();$("back").focus();}
+  else if(b.id==="backgo")sendBack(false);
+  else if(b.id==="backno")sendBack(true);
+  else if(b.dataset.size){localStorage.setItem("size",b.dataset.size);size();draw(false);}
+  else if(b.id==="test")ring("This is how I call you when I am waiting for you.");
+});
+document.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)e.target.open?openSteps.add(k):openSteps.delete(k);},true);
+document.addEventListener("change",async e=>{const t=e.target;
+  if(t.closest(".op"))return pick(t);
+  if(t.dataset.mode){const r=await post("/api/mode",{comp:t.dataset.mode,mode:t.value}).catch(()=>0);t.blur();sig="";if(!r||!r.ok)draw(false);return tick();}
+  if(t.dataset.set){if(t.dataset.set==="notify"&&t.checked&&Notification.permission!=="granted")t.checked=await Notification.requestPermission()==="granted";localStorage.setItem(t.dataset.set,t.checked?"on":"off");}
+});
+document.addEventListener("input",e=>{if(e.target.id==="rem")ready();});
+document.addEventListener("keydown",e=>{
+  if(!$("big").hidden){ // the large view takes the keys: flip between the pictures
+    if(e.key==="Escape")$("big").hidden=true;
+    else if(e.key==="ArrowRight"||e.key==="ArrowLeft")chip((picI+(e.key==="ArrowRight"?1:PICS.length-1))%PICS.length);
+    else if(PICS[+e.key-1])chip(+e.key-1);
+    else return;
+    return e.preventDefault();
+  }
+  if(!V||!V.question)return;
+  if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();return send();}
+  if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches("textarea,select"))return;
+  const x=document.querySelector(`#askin .op input[value="${+e.key-1}"]`);if(x){x.checked=!x.checked;pick(x);document.querySelectorAll("#askin .op input[type=radio]").forEach(r=>r.dataset.was=r.checked?"1":"");}
+});
+function ring(body){
+  lastRing=Date.now();if(LS("chime","on")==="on")chime();
+  if(LS("notify","off")==="on"&&window.Notification&&Notification.permission==="granted")try{const n=new Notification("Live run window for DSPX",{body,icon:"/icon-256.png",tag:"live-run-window",renotify:true,requireInteraction:true});n.onclick=()=>{window.focus();n.close();};}catch(e){}
+}
+function chime(){try{const a=new AudioContext();[660,880].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.14;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.4);});}catch(e){}}
+setInterval(()=>{if(V)drawAsk();if(askKey&&askKey[0]!=="o"&&LS("repeat","on")==="on"&&LS("chime","on")==="on"&&Date.now()-lastRing>45000){lastRing=Date.now();chime();}head();if(V)drawBack();},1000);
+{const st=$("stage");let d=null;
+  st.addEventListener("wheel",e=>{e.preventDefault();const r=st.getBoundingClientRect(),cx=e.clientX-r.left-r.width/2,cy=e.clientY-r.top-r.height/2,z=Math.min(8,Math.max(1,Z.z*(e.deltaY<0?1.25:.8)));
+    Z.x=cx-(cx-Z.x)*z/Z.z;Z.y=cy-(cy-Z.y)*z/Z.z;Z.z=z;if(z===1)Z.x=Z.y=0;applyZ();},{passive:false});
+  st.addEventListener("pointerdown",e=>{if(Z.z===1)return;d={x:e.clientX-Z.x,y:e.clientY-Z.y};st.setPointerCapture(e.pointerId);st.classList.add("drag");});
+  st.addEventListener("pointermove",e=>{if(!d)return;Z.x=e.clientX-d.x;Z.y=e.clientY-d.y;applyZ();});
+  const up=()=>{d=null;st.classList.remove("drag");};st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
+  st.addEventListener("dblclick",()=>{Z={z:1,x:0,y:0};applyZ();});}
+function size(){document.documentElement.style.fontSize=LS("size","15")+"px";}
+$("body").addEventListener("scroll",()=>{const b=$("body");if(b.clientHeight!==b._h)return;if(tab==="steps"){stick=b.scrollHeight-b.scrollTop-b.clientHeight<90;if(stick)$("jump").hidden=true;}});
+new ResizeObserver(()=>{const b=$("body");if(tab==="steps"&&stick)b.scrollTop=b.scrollHeight;b._h=b.clientHeight;}).observe($("body"));
+size();draw();tick().then(()=>{attn=attn??"";});setInterval(tick,1200);
+</script>
+</body>
+</html>

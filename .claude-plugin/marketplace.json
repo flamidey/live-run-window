@@ -1,0 +1,19 @@
+{
+  "name": "live-run-window",
+  "owner": {
+    "name": "Live run window contributors"
+  },
+  "description": "Live run window for DSPX, a window that follows a DSPX run driven by Claude, and an optional SHO workflow.",
+  "plugins": [
+    {
+      "name": "live-run-window",
+      "source": "./plugins/live-run-window",
+      "description": "A window next to DSPX that shows what Claude does, step by step, and lets you choose, answer and go back."
+    },
+    {
+      "name": "dspx-sho-workflow",
+      "source": "./plugins/dspx-sho-workflow",
+      "description": "Optional: SHO workflow by Fabrice, one person's recipe for mono narrowband nebulae in DSPX."
+    }
+  ]
+}

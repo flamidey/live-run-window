@@ -1,0 +1,59 @@
+{
+ "_about": "One mode per compartment, for a new run. auto = Claude chooses and applies, explains after. ask = Claude shows 2-3 options with a recommendation and waits. review = Claude does it, then waits for keep or undo. Change your own defaults with 'live.py default <compartment> <mode>', not here: an update replaces this file.",
+ "compartments": [
+  {
+   "id": "inspect",
+   "label": "Inspect",
+   "mode": "auto",
+   "covers": "open the files, names, plate solution, first measurements"
+  },
+  {
+   "id": "shapes",
+   "label": "Star shapes",
+   "mode": "auto",
+   "covers": "star shape correction, before the gradient is measured"
+  },
+  {
+   "id": "gradient",
+   "label": "Gradient",
+   "mode": "auto",
+   "covers": "background extraction, corner checks"
+  },
+  {
+   "id": "linear",
+   "label": "Sharpen",
+   "mode": "auto",
+   "covers": "deconvolution, star removal, linear noise reduction"
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "mode": "review",
+   "covers": "stretch, noise reduction, luminance"
+  },
+  {
+   "id": "colour",
+   "label": "Colour",
+   "mode": "ask",
+   "covers": "colour calibration or palette, neutral background, colour passes"
+  },
+  {
+   "id": "stars",
+   "label": "Stars",
+   "mode": "auto",
+   "covers": "star layer stretch, star colours, recombination"
+  },
+  {
+   "id": "finish",
+   "label": "Finish",
+   "mode": "review",
+   "covers": "contrast, dust, sky noise, final checks"
+  },
+  {
+   "id": "save",
+   "label": "Save",
+   "mode": "ask",
+   "covers": "which versions are written to disk"
+  }
+ ]
+}

@@ -17,7 +17,7 @@ An optional companion to the *Live run window for DSPX*: one astrophotographer's
 
 ## What has been tested
 
-One full run in DSPX Beta 50 on Windows, from the author's linear masters to stars, with Line Colorizer: the final check had no failure. **Not tested:** any other target or camera, macOS and Linux, HOO, and the replacements for the programs above.
+Two full runs on Windows, from the author's linear masters to stars, with Line Colorizer: version 1.1.1 in DSPX Beta 50, and this version in Beta 59. The final check had no failure in either. The new structure step needs Beta 58 or later; Claude skips it in an older DSPX. **Not tested:** any other target or camera, macOS and Linux, HOO, and the replacements for the programs above.
 
 ## Install
 
